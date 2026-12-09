@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sentinel Lab — browser-based SIEM dashboard for log analysis and incident triage." />
+  <title>Sentinel Lab — SIEM Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles.css" />
+  <link rel="stylesheet" href="src/risk-report.css" />
+  <script src="src/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>Sentinel</strong><span>LAB / SIEM</span></div></div>
+    <nav aria-label="Primary navigation">
+      <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+      <button class="nav-item" data-view="events"><span>≡</span> Event explorer</button>
+      <button class="nav-item" data-view="alerts"><span>!</span> Alerts <b id="nav-alert-count">0</b></button>
+      <button class="nav-item" data-view="risk-report"><span>▤</span> Risk report</button>
+      <button class="nav-item" data-view="threat-intel"><span>⌕</span> Threat intelligence</button>
+      <button class="nav-item" data-view="rules"><span>⌘</span> Detection rules</button>
+    </nav>
+    <div class="system-status"><span class="pulse"></span><div><small>SYSTEM STATUS</small><strong>Collector ready</strong></div></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><p class="breadcrumb">OPERATIONS / <span>OVERVIEW</span></p><h1 id="page-title">Security overview</h1></div>
+      <div class="top-actions">
+        <button class="icon-button" id="theme-button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+        <button class="primary-button" id="ingest-button"><span>＋</span> Ingest logs</button>
+      </div>
+    </header>
+
+    <section class="content" id="overview-view">
+      <div class="metrics">
+        <article><div class="metric-label"><span>EVENTS</span><small>24H</small></div><strong id="event-count">0</strong><p><span class="trend">↑ 12%</span> from previous period</p></article>
+        <article><div class="metric-label"><span>OPEN ALERTS</span><small>LIVE</small></div><strong id="alert-count">0</strong><p><span class="danger">●</span> require triage</p></article>
+        <article><div class="metric-label"><span>CRITICAL</span><small>SEVERITY</small></div><strong id="critical-count">0</strong><p>highest priority findings</p></article>
+        <article><div class="metric-label"><span>HOSTS</span><small>SEEN</small></div><strong id="host-count">0</strong><p>active data sources</p></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel activity-panel">
+          <div class="panel-heading"><div><p>EVENT ACTIVITY</p><h2>Signals over time</h2></div><select id="range-select"><option>Last 24 hours</option><option>Last 7 days</option></select></div>
+          <div class="chart" id="activity-chart" aria-label="Event activity chart"></div>
+        </article>
+
+        <article class="panel severity-panel">
+          <div class="panel-heading"><div><p>DISTRIBUTION</p><h2>Severity</h2></div></div>
+          <div class="severity-list">
+            <div><span class="severity-dot critical"></span><b>Critical</b><em id="critical-share">0%</em><i><u id="critical-bar"></u></i></div>
+            <div><span class="severity-dot high"></span><b>High</b><em id="high-share">0%</em><i><u id="high-bar"></u></i></div>
+            <div><span class="severity-dot medium"></span><b>Medium</b><em id="medium-share">0%</em><i><u id="medium-bar"></u></i></div>
+            <div><span class="severity-dot low"></span><b>Low</b><em id="low-share">0%</em><i><u id="low-bar"></u></i></div>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel recent-panel">
+        <div class="panel-heading"><div><p>RECENT ACTIVITY</p><h2>Latest detections</h2></div><button class="text-button" data-view-link="events">View all events →</button></div>
+        <div id="recent-events" class="event-table"></div>
+      </article>
+    </section>
+
+    <section class="content hidden" id="events-view">
+      <article class="panel">
+        <div class="toolbar"><div class="search"><span>⌕</span><input id="event-search" type="search" placeholder="Search user, host, event, or IP" /></div><select id="severity-filter"><option value="all">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select><button class="secondary-button" id="export-button">Export CSV</button></div>
+        <div id="events-table" class="event-table large"></div>
+      </article>
+    </section>
+
+    <section class="content hidden" id="alerts-view">
+      <article class="panel"><div class="panel-heading"><div><p>INCIDENT QUEUE</p><h2>Security alerts</h2></div><select id="alert-status-filter"><option value="all">All status</option><option>Open</option><option>Investigating</option><option>Resolved</option></select></div><div id="alerts-table" class="alerts-table"></div></article>
+    </section>
+
+    <section class="content hidden" id="rules-view">
+      <article class="panel"><div class="panel-heading"><div><p>ANALYTICS</p><h2>Detection rules</h2></div><span class="enabled-badge" id="enabled-rule-count">3 ENABLED</span></div><div id="rules-list" class="rules-list"></div></article>
+    </section>
+
+    <section class="content hidden risk-report-view" id="risk-report-view">
+      <div class="report-toolbar">
+        <div><p class="report-eyebrow">ATTACK SURFACE / RISK REPORT</p><p class="report-subtitle">A prioritized summary of hosts and findings in the ingested event data.</p></div>
+        <div class="report-actions"><button class="secondary-button" id="generate-risk-report">Refresh report</button><button class="primary-button" id="print-risk-report">Print / Save PDF</button></div>
+      </div>
+      <div id="risk-report-output" aria-live="polite"></div>
+    </section>
+
+    <section class="content hidden" id="threat-intel-view">
+      <article class="panel intel-panel">
+        <div class="panel-heading"><div><p>LIVE ENRICHMENT / VIRUSTOTAL</p><h2>Look up a public indicator</h2></div><span class="enabled-badge">ON DEMAND</span></div>
+        <div class="intel-body">
+          <p>The browser sends only the indicator below to the local backend. The backend sends that indicator and your API key to VirusTotal over HTTPS; full event records stay in the browser, and the key is never returned to browser code.</p>
+          <div class="intel-form">
+            <label for="intel-indicator-type">Indicator type</label>
+            <select id="intel-indicator-type"><option value="ip">IP address</option><option value="domain">Domain</option><option value="hash">File hash (MD5, SHA-1, or SHA-256)</option></select>
+            <label for="intel-indicator">Indicator value</label>
+            <input id="intel-indicator" type="text" maxlength="253" autocomplete="off" placeholder="e.g. 8.8.8.8" />
+            <label class="intel-consent"><input id="intel-public-consent" type="checkbox" /><span>I confirm this indicator is public and non-sensitive. VirusTotal may add queried indicators to its shared dataset.</span></label>
+            <button class="primary-button" id="intel-lookup-button" type="button">Check with VirusTotal</button>
+          </div>
+          <p id="intel-status" class="intel-status" role="status" aria-live="polite"></p>
+          <div id="intel-result" class="intel-result hidden" aria-live="polite"></div>
+        </div>
+      </article>
+      <p class="intel-footnote">Live lookups require the local Python backend and a VirusTotal API key supplied through the <code>VIRUSTOTAL_API_KEY</code> environment variable. Internal, private, reserved, or confidential indicators should not be submitted.</p>
+    </section>
+
+  </main>
+
+  <dialog id="ingest-dialog">
+    <form method="dialog" id="ingest-form">
+      <div class="dialog-heading"><div><p>DATA SOURCE</p><h2>Ingest security logs</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+      <div class="upload-zone" id="upload-zone">
+        <span>⇧</span><strong>Drop a JSON or CSV file</strong><small>or choose a local file</small><input id="file-input" type="file" accept=".json,.csv,application/json,text/csv" />
+      </div>
+      <div class="paste-divider"><span>OR PASTE RAW LOGS</span></div>
+      <textarea id="raw-log-input" rows="6" placeholder='{"timestamp":"2026-10-06T14:22:10Z","host":"WIN-CLIENT","user":"jdoe","source_ip":"192.0.2.18","event":"Failed login","outcome":"failure"}'></textarea>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="load-samples" type="button">Load sample data</button><button class="primary-button" id="process-button" type="button">Process logs</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

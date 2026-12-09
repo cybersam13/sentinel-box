@@ -1,0 +1,8 @@
+[
+  {"timestamp":"2026-10-06T14:02:00Z","host":"MAIL-SRV-01","user":"root","source_ip":"198.51.100.23","event":"Failed login","outcome":"failure"},
+  {"timestamp":"2026-10-06T14:03:00Z","host":"MAIL-SRV-01","user":"root","source_ip":"198.51.100.23","event":"Failed login","outcome":"failure"},
+  {"timestamp":"2026-10-06T14:04:00Z","host":"MAIL-SRV-01","user":"root","source_ip":"198.51.100.23","event":"Failed login","outcome":"failure"},
+  {"timestamp":"2026-10-06T14:05:00Z","host":"MAIL-SRV-01","user":"root","source_ip":"198.51.100.23","event":"Failed login","outcome":"failure"},
+  {"timestamp":"2026-10-06T14:06:00Z","host":"MAIL-SRV-01","user":"root","source_ip":"198.51.100.23","event":"Failed login","outcome":"failure"},
+  {"timestamp":"2026-10-06T14:08:30Z","host":"FIN-WS-12","user":"jdoe","source_ip":"10.20.4.18","event":"Process creation","outcome":"allowed","process":"powershell.exe -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA="}
+]
