@@ -1,4 +1,4 @@
-# Sentinel Lab
+# Sentinel box
 
 A portfolio-ready, browser-based SIEM dashboard for security log triage.
 
@@ -29,16 +29,16 @@ Visit `http://127.0.0.1:8080`. On Windows, run `python server.py` if `python3` i
 
 ## Install and run on Kali Linux
 
-Sentinel Lab is a small local web app; it does not need a separate Kali package, Node.js, or a database.
+Sentinel box  is a small local web app; it does not need a separate Kali package, Node.js, or a database. 
 
-1. Copy or download the Sentinel Lab project folder onto your Kali machine. Make sure it includes `server.py`, `index.html`, and the `src` folder.
+1. Copy or download the Sentinel box project folder onto your Kali machine. Make sure it includes `server.py`, `index.html`, and the `src` folder.
 2. Open a terminal and change into the project directory:
 
    ```sh
-   cd ~/Sentinel-Lab
+   cd ~/Sentinel-box
    ```
 
-   Replace `~/Sentinel-Lab` with the directory where you saved the project.
+   Replace `~/Sentinel-box` with the directory where you saved the project.
 3. Check that Python 3 is installed:
 
    ```sh
@@ -51,7 +51,7 @@ Sentinel Lab is a small local web app; it does not need a separate Kali package,
    sudo apt update
    sudo apt install python3
    ```
-4. Start Sentinel Lab:
+4. Start Sentinel box:
 
    ```sh
    python3 server.py
